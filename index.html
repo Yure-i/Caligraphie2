@@ -38,9 +38,19 @@ input{font:inherit;padding:9px;border-radius:4px;border:2px solid #10240f;max-wi
 .ame{position:absolute;width:18px;height:18px;border-radius:50% 0 50% 50%;background:#e8fbff;box-shadow:0 0 14px 7px #67c8ee;transform:rotate(-45deg);pointer-events:none;animation:flotte 4s ease-in-out infinite alternate}
 @keyframes flotte{to{translate:0 -14px;opacity:.6}}
 @media(prefers-reduced-motion:reduce){.ame{animation:none}}
+#cadenas{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top,0px));right:12px;font-size:1.4rem;background:#10240f}
+#prof{position:fixed;z-index:19;top:calc(70px + env(safe-area-inset-top,0px));right:12px;width:min(360px,calc(100% - 24px));max-height:70%;overflow:auto;background:#fff;color:#1b1612;padding:14px;border:3px solid var(--sceau);text-align:left}
+#prof button{color:#fff;background:var(--sceau);border-color:var(--sceau)}
+#registre{margin:0}
 </style>
 </head>
 <body>
+<button id="cadenas" aria-label="Accès professeur" aria-expanded="false">🔒</button>
+<div id="prof" hidden>
+  <input id="mdp" type="password" placeholder="Mot de passe" aria-label="Mot de passe">
+  <button id="voir">Voir les notes</button>
+  <div id="registre" aria-live="polite"></div>
+</div>
 <main>
 <h1>Le rouleau de Yūrei</h1>
 <p>Recopie le signe à l’encre pour monter en rang.</p>
@@ -67,7 +77,7 @@ input{font:inherit;padding:9px;border-radius:4px;border:2px solid #10240f;max-wi
 <div class="baton"></div>
 <p id="score"></p>
 <div class="copie" id="bulletin" aria-live="polite" hidden></div>
-<div class="copie" id="registre" hidden></div>
+
 </main>
 <script>
 const URL_NOTES = "https://script.google.com/macros/s/AKfycbzVMq6_kXEBZ_JXe6m5OP4eL6BXLxlENvRKD6yHvrdtcV9iJjBj32ViWf99eGUwikq4/exec";
@@ -166,21 +176,24 @@ async function appel(donnees){
   if(!rep.ok) throw new Error("refus");
   return rep;
 }
-async function registre(){
-  if(location.hash !== "#prof") return;
-  const mdp = prompt("Mot de passe du professeur");
-  if(!mdp) return;
-  const r = $("registre"); r.hidden = false; r.textContent = "Chargement des notes…";
+$("cadenas").onclick = () => {
+  const ouvrir = $("prof").hidden;
+  $("prof").hidden = !ouvrir;
+  $("cadenas").textContent = ouvrir ? "🔓" : "🔒";
+  $("cadenas").setAttribute("aria-expanded", ouvrir);
+  if(ouvrir) $("mdp").focus(); else { $("mdp").value = ""; $("registre").textContent = ""; }
+};
+$("voir").onclick = async () => {
+  const r = $("registre"); r.textContent = "Chargement des notes…";
   try{
-    const {notes} = await appel({action:"lire", mdp});
-    r.textContent = ""; ligne(r, "Notes des candidats");
+    const {notes} = await appel({action:"lire", mdp:$("mdp").value});
+    if($("prof").hidden) return;
+    r.textContent = "";
     if(!notes.length) ligne(r, "Aucune copie pour le moment.");
     for(const [date, nom, serie, note, mention] of notes.reverse()) ligne(r, nom + " : " + note + "/20, " + mention + " (" + serie + ", " + date + ")");
-    r.scrollIntoView();
-  }catch(err){ r.textContent = "Impossible de lire les notes. Vérifie le mot de passe et l’adresse du script, puis recharge la page."; }
-}
-registre();
-addEventListener("hashchange", registre);
+  }catch(err){ r.textContent = err.message === "refus" ? "Mot de passe incorrect." : "Impossible de joindre le script. Vérifie le déploiement."; }
+};
+$("mdp").onkeydown = e => { if(e.key === "Enter") $("voir").click(); };
 function noter(){
   if(!traits.length) return $("note").textContent = "Trace d’abord le signe sur le rouleau.";
   const forme = masque(x => glyphe(x,"#000"));
