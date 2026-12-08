@@ -46,7 +46,7 @@ input{font:inherit;padding:9px;border-radius:4px;border:2px solid #10240f;max-wi
 <p>Recopie le signe à l’encre pour monter en rang.</p>
 <div class="rang" id="series"></div>
 <div class="rang" id="entree"><input id="candidat" maxlength="30" placeholder="Ton prénom" aria-label="Ton prénom"><button id="examen" class="fort">Passer l’examen</button></div>
-<p>Examen : 10 signes sans modèle, note sur 20. À la fin, envoie une capture de ton bulletin à l’auteur du site.</p>
+<p>Examen : 10 signes sans modèle, note sur 20. Ton prénom et ta note sont envoyés à l’auteur du site.</p>
 <div class="baton"></div>
 <section class="papier">
   <span class="ame" style="left:16px;top:70px" aria-hidden="true"></span>
@@ -70,6 +70,7 @@ input{font:inherit;padding:9px;border-radius:4px;border:2px solid #10240f;max-wi
 <div class="copie" id="registre" hidden></div>
 </main>
 <script>
+const URL_NOTES = "COLLE_ICI_TON_ADRESSE";
 const liste = s => s.split(" ").map(x => x.split(":"));
 const SERIES = {
   "Hiragana": liste("あ:a い:i う:u え:e お:o か:ka き:ki く:ku け:ke こ:ko さ:sa し:shi す:su せ:se そ:so た:ta ち:chi つ:tsu て:te と:to な:na に:ni ぬ:nu ね:ne の:no は:ha ひ:hi ふ:fu へ:he ほ:ho ま:ma み:mi む:mu め:me も:mo や:ya ゆ:yu よ:yo ら:ra り:ri る:ru れ:re ろ:ro わ:wa を:wo ん:n"),
@@ -154,27 +155,32 @@ async function repondre(n){
   ligne(b, "Note : " + sur20 + " / 20, mention « " + mention + " »");
   ligne(b, detail);
   b.scrollIntoView({behavior:"smooth"});
-  const copie = {nom:fini.nom, serie, note:sur20, mention, date:new Date().toLocaleString("fr-BE")};
   try{
-    const db = await window.claude.use("db"), user = await window.claude.use("user");
-    await db.doc("copies/" + await user.id()).set(copie);
+    await appel({nom:fini.nom, serie, note:sur20, mention});
     ligne(b, "Note envoyée.");
-  }catch(err){ ligne(b, "Fais une capture de ce bulletin pour l’envoyer."); }
+  }catch(err){ ligne(b, "La note n’a pas pu être envoyée. Fais une capture de ce bulletin."); }
+}
+async function appel(donnees){
+  const r = await fetch(URL_NOTES, {method:"POST", body:JSON.stringify(donnees)});
+  const rep = await r.json();
+  if(!rep.ok) throw new Error("refus");
+  return rep;
 }
 async function registre(){
+  if(location.hash !== "#prof") return;
+  const mdp = prompt("Mot de passe du professeur");
+  if(!mdp) return;
+  const r = $("registre"); r.hidden = false; r.textContent = "Chargement des notes…";
   try{
-    const user = await window.claude.use("user");
-    if(!user || !await user.canEdit()) return;
-    const db = await window.claude.use("db"), r = $("registre");
-    db.collection("copies").onSnapshot(s => {
-      r.textContent = ""; r.hidden = false;
-      ligne(r, "Notes des candidats (visible par toi et les éditeurs)");
-      if(!s.docs.length) ligne(r, "Aucune copie pour le moment.");
-      for(const doc of s.docs){ const c = doc.data(); ligne(r, c.nom + " : " + c.note + "/20, " + c.mention + " (" + c.serie + ", " + c.date + ")"); }
-    }, () => { r.hidden = false; r.textContent = "Les notes n’ont pas pu être chargées."; });
-  }catch(err){}
+    const {notes} = await appel({action:"lire", mdp});
+    r.textContent = ""; ligne(r, "Notes des candidats");
+    if(!notes.length) ligne(r, "Aucune copie pour le moment.");
+    for(const [date, nom, serie, note, mention] of notes.reverse()) ligne(r, nom + " : " + note + "/20, " + mention + " (" + serie + ", " + date + ")");
+    r.scrollIntoView();
+  }catch(err){ r.textContent = "Impossible de lire les notes. Vérifie le mot de passe et l’adresse du script, puis recharge la page."; }
 }
 registre();
+addEventListener("hashchange", registre);
 function noter(){
   if(!traits.length) return $("note").textContent = "Trace d’abord le signe sur le rouleau.";
   const forme = masque(x => glyphe(x,"#000"));
