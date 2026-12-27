@@ -1,35 +1,158 @@
-const MOT_DE_PASSE = "b16";
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tournoi · Inscription des équipes</title>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Bebas+Neue&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--fond:#120e0a;--carte:#1e1610;--texte:#f7efe3;--doux:#c4b29b;--a:#ff7a18;--b:#c2410c;--ligne:#4a3622}
+*{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--fond);color:var(--texte);font:500 1.05rem Rajdhani,system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(700px 450px at 85% 8%,#ff7a1844,transparent),radial-gradient(600px 400px at 10% 90%,#8a4b1f44,transparent),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='190'%3E%3Cg fill='%23ff7a18' fill-opacity='.05' stroke='%23ff7a18' stroke-opacity='.28' stroke-width='3' stroke-linecap='round'%3E%3Cpath id='n' d='M40 140a28 28 0 0 1 8-54a38 38 0 0 1 72-10a32 32 0 0 1 60 8a28 28 0 0 1 24 56z'/%3E%3Cpath fill='none' d='M92 118a12 12 0 1 1 14 12M142 112a9 9 0 1 1 10 9'/%3E%3C/g%3E%3C/svg%3E") 0 0/300px 190px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='190'%3E%3Cg fill='none' stroke='%23c2410c' stroke-opacity='.3' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M20 90a22 22 0 0 1 6-42a30 30 0 0 1 56-8a26 26 0 0 1 48 8a22 22 0 0 1 18 42z'/%3E%3Cpath d='M62 70a10 10 0 1 1 11 10'/%3E%3C/g%3E%3C/svg%3E") 150px 95px/300px 190px,repeating-linear-gradient(135deg,#ffffff05 0 2px,transparent 2px 22px)}
+body::after{content:"土";position:fixed;z-index:-1;right:-30px;bottom:-60px;font:400 min(70vw,420px)/1 "Yuji Syuku",serif;color:#ff7a1812;pointer-events:none}
+section{max-width:620px;margin:auto;padding:max(24px,env(safe-area-inset-top)) 18px max(32px,env(safe-area-inset-bottom))}
+h1,h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.03em;margin:0}
+.etiquette{display:inline-block;margin:14px 0 10px;padding:5px 14px;border:1px solid var(--a);border-radius:99px;color:var(--a);font-weight:700;letter-spacing:.15em;font-size:.85rem}
+#titre{font-family:"Yuji Syuku","Bebas Neue",serif;letter-spacing:.02em;font-size:clamp(2.6rem,11vw,4.6rem);line-height:1;background:linear-gradient(100deg,#fff4e0 15%,#ffb46b 55%,#ff7a18);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sous{color:var(--doux);font-size:1.15rem;margin:10px 0 18px}
+.btn{display:inline-block;font:700 1.15rem Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:14px 30px;border:0;border-radius:8px;color:#fff;background:linear-gradient(100deg,var(--a),var(--b));cursor:pointer;box-shadow:0 8px 30px #ff7a1855;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.6}
+.btn.discret{background:none;box-shadow:none;border:1px solid var(--ligne);color:var(--doux)}
+.feuilles{display:flex;gap:14px;align-items:center;margin:48px 0 0}
+.feuilles svg{width:30px;height:30px;fill:var(--a);opacity:.85}
+.feuilles svg:nth-child(2){width:22px;height:22px;opacity:.55;transform:rotate(25deg)}
+.feuilles svg:nth-child(3){width:16px;height:16px;opacity:.35;transform:rotate(-30deg)}
+h2{font-size:2.8rem}
+form,#merci{background:#1e1610f0;border:1px solid var(--ligne);border-radius:14px;padding:18px;margin-top:12px}
+label{display:block;font-weight:700;margin:14px 0 4px;letter-spacing:.04em}
+input[type=text],input[type=password]{width:100%;font:inherit;padding:11px 12px;border-radius:8px;border:2px solid var(--ligne);background:#0d0907;color:var(--texte)}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--a);outline:none}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.joueur{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.cap{display:flex;align-items:center;gap:6px;padding-bottom:12px;white-space:nowrap}
+.cap label{margin:0;font-weight:500;color:var(--doux)}
+.cap input{accent-color:var(--a);width:20px;height:20px}
+form .btn{width:100%;margin-top:22px}
+#msg{min-height:1.4em;font-weight:700;margin:12px 0 0}
+.erreur{color:#ff8a8a}
+#merci{text-align:center;border-color:var(--b)}
+#merci h2{color:#ffb46b}
+#recap p{margin:4px 0;color:var(--doux)}
+#cadenas{position:fixed;z-index:6;top:calc(12px + env(safe-area-inset-top,0px));right:12px;background:var(--carte);border:1px solid var(--ligne);border-radius:8px;font-size:1.25rem;padding:7px 11px;cursor:pointer;color:var(--texte)}
+#prof{position:fixed;z-index:5;top:calc(62px + env(safe-area-inset-top,0px));right:12px;width:min(420px,calc(100% - 24px));max-height:75%;overflow:auto;background:var(--carte);border:1px solid var(--a);border-radius:12px;padding:14px}
+#prof .btn{padding:9px 18px;margin-top:8px;font-size:1rem}
+.equipe{border-top:1px solid var(--ligne);padding:10px 0}
+.equipe b{color:var(--a);font-size:1.2rem}
+.equipe p{margin:2px 0;color:var(--doux)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<button id="cadenas" aria-label="Accès organisateur" aria-expanded="false">🔒</button>
+<div id="prof" hidden>
+  <input id="mdp" type="password" placeholder="Mot de passe" aria-label="Mot de passe">
+  <button id="voir" class="btn">Voir les équipes</button>
+  <div id="liste" aria-live="polite"></div>
+</div>
 
-function doPost(e) {
-  const d = JSON.parse(e.postData.contents);
-  const verrou = LockService.getScriptLock();
-  verrou.waitLock(10000);
-  try {
-    const f = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-    if (f.getLastRow() === 0) {
-      f.appendRow(["Date", "Équipe", "Capitaine", "Joueur 1", "Joueur 2", "Joueur 3", "Joueur 4", "Joueur 5"]);
-    }
-    const lignes = f.getDataRange().getDisplayValues();
-    if (d.action === "lire") {
-      if (d.mdp !== MOT_DE_PASSE) return rep({ok: false});
-      return rep({ok: true, equipes: lignes.slice(1)});
-    }
-    const texte = v => String(v).trim().slice(0, 60);
-    const j = Array.isArray(d.joueurs) ? d.joueurs.map(texte) : [];
-    const cap = Number(d.capitaine);
-    if (texte(d.equipe).length < 2 || j.length !== 5 || j.some(x => !x) || !(cap >= 0 && cap <= 4)) {
-      return rep({ok: false, erreur: "invalide"});
-    }
-    const nom = texte(d.equipe).toLowerCase();
-    if (lignes.slice(1).some(l => l[1].toLowerCase() === nom)) return rep({ok: false, erreur: "doublon"});
-    const t = v => "'" + v;
-    f.appendRow([new Date(), t(texte(d.equipe)), t(j[cap]), ...j.map(t)]);
-    return rep({ok: true});
-  } finally {
-    verrou.releaseLock();
+<section id="inscription">
+  <div class="feuilles" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C19 6 20 15 12 23C4 15 5 6 12 1ZM11.2 6V21H12.8V6Z" fill-rule="evenodd"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C19 6 20 15 12 23C4 15 5 6 12 1ZM11.2 6V21H12.8V6Z" fill-rule="evenodd"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C19 6 20 15 12 23C4 15 5 6 12 1ZM11.2 6V21H12.8V6Z" fill-rule="evenodd"/></svg></div>
+  <span class="etiquette" id="date">✦ INSCRIPTIONS OUVERTES</span>
+  <h1 id="titre">Tournoi Doton Ball</h1>
+  <p class="sous" id="sous">Forme ton escouade de 5 shinobi et désigne ton capitaine.</p>
+  <form id="form" novalidate>
+    <label for="equipe">Nom de l’escouade</label>
+    <input type="text" id="equipe" maxlength="40" autocomplete="off">
+    <div id="joueurs"></div>
+    <button id="envoi" class="btn" type="submit">Rejoindre le tournoi</button>
+    <p id="msg" role="status"></p>
+  </form>
+  <div id="merci" hidden>
+    <h2>Escouade inscrite !</h2>
+    <div id="recap"></div>
+    <button class="btn discret" id="encore" style="margin-top:16px">Inscrire une autre escouade</button>
+  </div>
+</section>
+
+<script>
+// À personnaliser
+const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzVMq6_kXEBZ_JXe6m5OP4eL6BXLxlENvRKD6yHvrdtcV9iJjBj32ViWf99eGUwikq4/exec";
+const TITRE = "Tournoi Doton Ball";
+const SOUS_TITRE = "Forme ton escouade de 5 shinobi et désigne ton capitaine.";
+const BANDEAU = "✦ INSCRIPTIONS OUVERTES";
+
+const $ = id => document.getElementById(id);
+$("titre").textContent = TITRE; $("sous").textContent = SOUS_TITRE; $("date").textContent = BANDEAU;
+document.title = TITRE + " · Inscription";
+
+for(let n = 0; n < 5; n++){
+  const bloc = document.createElement("div");
+  bloc.className = "joueur";
+  bloc.innerHTML = '<div><label for="j'+n+'">Shinobi '+(n+1)+'</label><input type="text" id="j'+n+'" maxlength="30" autocomplete="off"></div>' +
+    '<div class="cap"><input type="radio" name="cap" id="c'+n+'" value="'+n+'"><label for="c'+n+'">Capitaine</label></div>';
+  $("joueurs").append(bloc);
+}
+
+$("encore").onclick = () => { $("merci").hidden = true; $("form").hidden = false; $("msg").textContent = ""; };
+
+async function appel(donnees){
+  const r = await fetch(URL_SCRIPT, {method:"POST", body:JSON.stringify(donnees)});
+  const rep = await r.json();
+  if(!rep.ok) throw new Error(rep.erreur || "refus");
+  return rep;
+}
+function erreur(t){ $("msg").textContent = t; $("msg").className = "erreur"; }
+function ligne(boite, t){ const p = document.createElement("p"); p.textContent = t; boite.append(p); }
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const equipe = $("equipe").value.trim();
+  const joueurs = [0,1,2,3,4].map(n => $("j"+n).value.trim());
+  const cap = document.querySelector('input[name="cap"]:checked');
+  if(equipe.length < 2) return erreur("Donne un nom à ton escouade.");
+  if(joueurs.some(j => !j)) return erreur("Les 5 shinobi doivent avoir un nom.");
+  if(!cap) return erreur("Choisis qui est le capitaine.");
+  $("envoi").disabled = true; $("msg").className = ""; $("msg").textContent = "Envoi en cours…";
+  try{
+    await appel({action:"inscrire", equipe, joueurs, capitaine:Number(cap.value)});
+    const r = $("recap"); r.textContent = "";
+    ligne(r, equipe);
+    joueurs.forEach((j,k) => ligne(r, (k === Number(cap.value) ? "★ " : "") + j + (k === Number(cap.value) ? " (capitaine)" : "")));
+    $("form").reset(); $("form").hidden = true; $("merci").hidden = false; scrollTo(0,0);
+  }catch(err){
+    erreur(err.message === "doublon" ? "Ce nom d’équipe est déjà pris." : "L’inscription a échoué. Réessaie dans un instant.");
   }
-}
+  $("envoi").disabled = false;
+};
 
-function rep(o) {
-  return ContentService.createTextOutput(JSON.stringify(o));
-}
+$("cadenas").onclick = () => {
+  const ouvrir = $("prof").hidden;
+  $("prof").hidden = !ouvrir;
+  $("cadenas").textContent = ouvrir ? "🔓" : "🔒";
+  $("cadenas").setAttribute("aria-expanded", ouvrir);
+  if(ouvrir) $("mdp").focus(); else { $("mdp").value = ""; $("liste").textContent = ""; }
+};
+$("mdp").onkeydown = e => { if(e.key === "Enter") $("voir").click(); };
+$("voir").onclick = async () => {
+  const l = $("liste"); l.textContent = "Chargement…";
+  try{
+    const {equipes} = await appel({action:"lire", mdp:$("mdp").value});
+    if($("prof").hidden) return;
+    l.textContent = ""; ligne(l, equipes.length + " équipe(s) inscrite(s)");
+    for(const [date, nom, capitaine, ...reste] of equipes.reverse()){
+      const div = document.createElement("div");
+      div.className = "equipe";
+      const t = document.createElement("b"); t.textContent = nom; div.append(t);
+      for(const j of reste.slice(0,5)) ligne(div, (j === capitaine ? "★ " : "") + j + (j === capitaine ? " (capitaine)" : ""));
+      ligne(div, "Inscrite le " + date);
+      l.append(div);
+    }
+  }catch(err){ l.textContent = err.message === "refus" ? "Mot de passe incorrect." : "Impossible de joindre le script."; }
+};
+</script>
+</body>
+</html>
